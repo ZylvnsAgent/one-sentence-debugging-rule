@@ -21,7 +21,12 @@ def main():
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(ENTRY)
+        f.flush()
+        os.fsync(f.fileno())
     os.chmod(path, 0o644)
+    # Verify what landed on disk is exactly the entry, byte for byte.
+    with open(path, "r", encoding="utf-8") as f:
+        assert f.read() == ENTRY, "entry.txt does not match ENTRY"
     print("wrote %d chars to %s" % (len(ENTRY), path))
 
 
